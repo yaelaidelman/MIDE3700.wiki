@@ -76,4 +76,9 @@ Finalmente si contamos con alguna medición de la magnitud visual aparente, $m_{
 
 MIDE3700 es el acrónimo de _Medición Interactiva de la Discontinuidad En 3700_. Es un código que permite medir interactivamente los parámetros _D_, $\lambda_{1} - 3700$ &#8491; y $\Phi$ del método BCD. Esta herramienta permite realizar todo el proceso de medición de los parámetros _D_, $\lambda_{1}$, $\Phi$ de manera interactiva y, consecuentemente, determinar los parámetros fundamentales de una estrella (como fue descrito en la [Sec. 1](https://github.com/yaelaidelman/MIDE3700/wiki/_new#1-breve-introducci%C3%B3n-al-sistema-espectrofotom%C3%A9trico-bcd)).
 
+El programa fue desarrollado originalmente en Python v.2.7.3 en 2014 como parte de mi tesis doctoral (escrita en español y disponible en el siguiente enlace: [http://sedici.unlp.edu.ar/handle/10915/54418](http://sedici.unlp.edu.ar/handle/10915/54418)). En 2024 fue actualizado a Python v.3.8 por Valentín Domé.
+
+MIDE3700 trabaja de la siguiente manera. La entrada al programa es un espectro de baja resolución (aproximadamente $4.5$ &#8491; cada dos pixeles o $R \sim 900$) en formato ascii, es decir una tabla $\lambda$, $F_{\lambda}$. Cuando el código se ejecuta, se despliega dicho espectro en una terminal gráfica, sobre la cual se realizan los ajustes de los continuos de Paschen y Blamer, y las envolventes inferior y
+superior de las líneas de Balmer. Los continuos se ajustan con una recta y las envolventes con una parábola. Para realizar dichos ajustes se utiliza el método de mínimos cuadrados utilizando los puntos que el usuario ha seleccionado sobre el espectro.
+
  
