@@ -79,6 +79,143 @@ MIDE3700 es el acrónimo de _Medición Interactiva de la Discontinuidad En 3700_
 El programa fue desarrollado originalmente en Python v.2.7.3 en 2014 como parte de mi tesis doctoral (escrita en español y disponible en el siguiente enlace: [http://sedici.unlp.edu.ar/handle/10915/54418](http://sedici.unlp.edu.ar/handle/10915/54418)). En 2024 fue actualizado a Python v.3.8 por Valentín Domé.
 
 MIDE3700 trabaja de la siguiente manera. La entrada al programa es un espectro de baja resolución (aproximadamente $4.5$ &#8491; cada dos pixeles o $R \sim 900$) en formato ascii, es decir una tabla $\lambda$, $F_{\lambda}$. Cuando el código se ejecuta, se despliega dicho espectro en una terminal gráfica, sobre la cual se realizan los ajustes de los continuos de Paschen y Blamer, y las envolventes inferior y
-superior de las líneas de Balmer. Los continuos se ajustan con una recta y las envolventes con una parábola. Para realizar dichos ajustes se utiliza el método de mínimos cuadrados utilizando los puntos que el usuario ha seleccionado sobre el espectro.
+superior de las líneas de Balmer. Los continuos se ajustan con una recta y las envolventes con una parábola como se muestra en la Fig. 7. Para realizar dichos ajustes se utiliza el método de mínimos cuadrados utilizando los puntos que el usuario ha seleccionado sobre el espectro.
 
- 
+|![HD-152706_1](https://github.com/user-attachments/assets/a7c5952c-42c7-413d-9f14-dd4ce54e598d)|
+|:--:|
+| *Figura 7: Ajuste de los continuos de Paschen y Balmer y de las envolventes inferior y superior de las líneas de Balmer. Primera estimación de los valores de _D_, &lambda;<sub>1</sub>, &Phi;<sub>uv</sub> y &Phi;<sub>bb</sub>.* |
+
+Una vez realizados estos ajustes el programa calcula los valores de _D_, $\lambda_{1}$ y $\Phi$ como se describió anteriormente en la [Sec. 1](https://github.com/yaelaidelman/MIDE3700/wiki/_new#1-breve-introducci%C3%B3n-al-sistema-espectrofotom%C3%A9trico-bcd). Luego, calcula la temperatura efectiva, $T_{\rm eff}$ , interpolando entre las dos curvas de nivel entre las cuales se encuentra el punto ($\lambda_{1} − 3700$, _D_), utilizando la calibración dada por [Zorec et al. (2009](https://ui.adsabs.harvard.edu/abs/2009A%26A...501..297Z/abstract), Fig. 3 panel izquierdo).
+
+Posteriormente, se realiza un proceso para mejorar los valores de _D_ y $\lambda_{1}$. Para ello es necesario normalizar el espectro de la estrella dividiéndolo por el espectro de un cuerpo negro normalizado correspondiente al valor de $T_{\rm eff}$ estimado inicialmente. 
+
+El espectro de cuerpo negro lo generamos calculando el flujo emitido por longitud de onda:
+
+```math
+B_{\lambda} = \dfrac{C_{1} / \lambda^{5}}{e^{C_{2}/\lambda T} - 1}
+```
+
+$C_{1}$ y $C_{2}$ son constantes definidas como:
+
+```math
+\begin{array}{l}
+C_{1} = 2 \pi h c^{2}\\
+C_{2} = hc/k\\
+\end{array}
+```
+
+donde $k$ es la constante de Boltzmann, $c$ es la velocidad de la luz y $h$ es la constante de Planck. Luego normalizamos el espectro del cuerpo negro. Para ello buscamos el valor máximo del flujo utilizando la ley de Wien: $\lambda_{\rm max} T = 0.28978$ cm K. Entonces, con
+el valor de $\lambda_{\rm max}$ se calcula el valor del flujo astrofísico correspondiente, $B_{\rm max}$, y así el flujo normalizado de cuerpo negro es: $B_{\lambda_{\rm nor}} = B_{\lambda} / B_{\rm max}$ . Finalmente dividimos el flujo del espectro de la estrella por el del cuerpo negro normalizado, esto es, $F_{\lambda_{\rm nor}} = F_{\lambda} / B_{\lambda_{\rm nor}}$.
+
+Con el espectro normalizado se vuelven a ajustar los continuos de Paschen y Balmer y la envolvente inferior de la líneas de Balmer, como se muestra en la [Fig. 8](https://github.com/user-attachments/assets/eea9103b-c04d-479a-90da-0ff275b3afda). De este modo mejoramos el valor de _D_. Con el valor mejorado de _D_ volvemos al espectro inicial de la estrella y calculamos nuevamente el valor
+de $\lambda_{1} − 3700$ &#8491; (ver [Fig. 9](https://github.com/user-attachments/assets/211e1ddd-9b77-48d9-b0d8-b23b03fecbd9)).
+
+|![HD-152706_2](https://github.com/user-attachments/assets/eea9103b-c04d-479a-90da-0ff275b3afda)|
+|:--:|
+| *Figura 8: Ajuste de los continuos de Paschen y Balmer y de la envolvente inferior de las líneas de Balmer en el espectro normalizado. Se mejora la estimación del valor de _D_.* |
+
+|![HD-152706_3](https://github.com/user-attachments/assets/211e1ddd-9b77-48d9-b0d8-b23b03fecbd9)|
+|:--:|
+| *Figura 9: Se mejora la estimación de &lambda;<sub>1</sub>.* |
+
+Con estos valores de _D_ y $\lambda_{1}$ mejorados, el código calcula el tipo espectral, la clase de luminosidad, $T_{\rm eff}$ , $\log(g)$, $M_{\rm v}$, $M_{\rm bol}$ y $\Phi^{0}$ interpolando (o extrapolando en caso de ser necesario) entre las curvas de nivel adecuadas en las calibraciones respectivas.
+
+En el caso de que la estrella tenga una segunda discontinuidad de Balmer, el código calcula el valor del segundo salto, _d_, y el valor del salto total $D = D^{\star} + d$ (ver Fig. 10), donde $D^{\star}$ es el salto producido por la fotosfera estelar. El segundo salto de Balmer puede aparecer en emisión ($d < 0$) o en absorción ($d > 0$), mientras que la primera componente del salto aparece siempre en absorción. Para más detalles sobre la segunda componente del salto de Balmer ver Aidelman et al. (2018) y las citas mencionadas allí.
+
+|![HD2-164865_3](https://github.com/user-attachments/assets/168ccfbd-22d5-4d2d-9b52-ec4a6ab57954)|
+|:--:|
+| *Figura 10: Espectro con una segunda discontinuidad de Balmer en absorción.* |
+
+## 2.1. Cálculo de errores
+
+El método tiene errores de medición: $\epsilon (D) \lesssim 0.015$ dex, $\epsilon (\lambda_ {1}) \simeq 1$ &#8491; y $\epsilon (\Phi) \simeq 0.01$ $\mu {\rm m}$ (Chalonge & Divan, 1973; Zorec & Briot, 1991). Para calcular la propagación de estos errores en los parámetros fundamentales hacemos lo siguiente. Sea _X_ la magnitud a medir y $X_{0}$ su valor correspondiente al punto $(\lambda_{1} − 3700, D)$ medido, esto es $X_{0} = X(\lambda_{1} , D)$. Luego, calculamos cuatro valores más de _X_ del siguiente modo:
+
+```math
+\begin{array}{l}
+X_{1} = X(\lambda_{1} + \epsilon (\lambda_{1}), D + \epsilon (D))\\
+X_{2} = X(\lambda_{1} - \epsilon (\lambda_{1}), D + \epsilon (D))\\
+X_{3} = X(\lambda_{1} + \epsilon (\lambda_{1}), D - \epsilon (D))\\
+X_{4} = X(\lambda_{1} - \epsilon (\lambda_{1}), D - \epsilon (D))\\
+\end{array}
+```
+
+Luego calculamos el apartamiento de estos cuatro valores con respecto al valor de $X_{0}$ , esto es:
+
+```math
+\begin{array}{l}
+\epsilon (X_{1}) = | X_{1} - X_{0} |\\
+\epsilon (X_{2}) = | X_{2} - X_{0} |\\
+\epsilon (X_{3}) = | X_{3} - X_{0} |\\
+\epsilon (X_{4}) = | X_{4} - X_{0} |\\
+\end{array}
+```
+
+Finalmente el error en la magnitud, $\epsilon (X_{0})$, es igual a:
+
+```math
+\epsilon (X_{0}) = \dfrac{\epsilon(X_{1}) + \epsilon(X_{2}) + \epsilon(X_{3}) + \epsilon(X_{4})}{4}
+```
+
+De este modo calculamos $\epsilon (T_{\rm eff})$, $\epsilon (\log g)$, $\epsilon (M_{\rm V})$, $\epsilon (M_{\rm bol})$ y $\epsilon (\Phi_{0})$.
+MIDE3700 también calcula el exceso de color, el módulo de distancia y la distancia con sus respectivos errores:
+
+```math
+\begin{array}{l}
+\epsilon (E(B-V)) = a \sqrt{(\epsilon (\Phi))^{2} + (\epsilon (\Phi_{0}))^{2}}\\
+\epsilon ((m_{\rm v} - M_{\rm v})_{0}) = \sqrt{ m_{\rm v}^{2} + [R_{\rm v}  \epsilon (E(B-V))]^{2}}\\
+\epsilon (d) = d  \ln(10)\, \epsilon ((m_{\rm v} - M_{\rm v})_{0}) / 5\\
+\end{array}
+```
+
+donde $a$ es igual a $0.75$, $0.68$ ó $0.54$ según el rango de longitud de onda en que calculamos $\Phi$.
+
+# Cómo usar MIDE3700
+
+## Descarga e Instalación
+
+Paso 1: Descarga el repositorio.
+
+```
+git clone https://github.com/yaelaidelman/MIDE3700
+```
+
+Al clonar el repositorio se genera un directorio llamado MIDE3700, dentro del cual encontraremos varios directorios y archivos:
+
+* Los directorios `Modulos`, `Curvas` e `Input` contienen archivos de uso interno del programa.
+* En el directorio `Estrellas` debe guardar los archivos ascii de los espectros de las estrellas que desea medir. El nombre del archivo ascii debe ser de la forma `star_id.dat`. Es importante tener en cuenta que los espectros deben estar en baja resolución, $R \sim 900$. Los valores de la altura (_D_) y la posición media ($\lambda_{1}$) del salto de Balmer cambian con la resolución espectral. Para utilizar las calibraciones realizadas por Barbier, Chalonge y Divan es necesario que la resolución espectral sea igual a la resolución con la que ellos trabajaron.
+* El directorio `Ajustes` contiene los archivos de salida del programa relacionados con los ajustes realizados para cada estrella. Aquí se almacenan 4 archivos para cada estrella: `star_id.1.png`, `star_id.2.png`, `star_id.3.png` y `star_id.out`. Las extensiones 1, 2 y 3 de los archivos png corresponden a: el primer ajuste (con el que se estima $T_{\rm eff}$), el ajuste realizado en el espectro normalizado por el cuerpo negro y el ajuste final, respectivamente. En el archivo `star_id.out` se almacenan los puntos utilizados para realizar los ajustes y las expresiones de las rectas y parábolas correspondientes a cada ajuste.
+* `estrellas.in` es el archivo de entrada al programa. En él se listan los nombres de los archivos ascii sin la extensión .dat (`star_id`) correspondientes a los espectros de las estrellas a medir y el valor de la magnitud visual aparente, $m_{\rm v}$. En el caso en que no se cuente con el dato de la magnitud visual aparente de la estrella, no hay que poner nada (y el programa no podrá calcular la distancia).
+* Los archivos de salida del programa son: `BCD.out`, `ParFun.out` y `Dist.out`, que listan los parámetros BCD, los parámetros fundamentales y la distancia, respectivamente, medidos para cada espectro listado en el archivo de entrada `estrellas.in`.
+
+
+Paso 2 (opcional): Si es usuario de conda puedes generar un entorno.
+
+```
+conda create --name mide3700
+conda activate mide3700
+```
+
+Paso 3: Dirígete al directorio creado.
+
+```
+cd MIDE3700
+```
+
+Paso 4: Instala las librerias de python requeridas.
+
+```
+pip install -r requirement.py
+```
+
+Paso 5: Ejecuta el programa con el siguiente comando:
+
+```
+python3 MIDE3700.py
+```
+
+Lo primero que hace el programa es cargar todas las curvas que necesita para calcular los parámetros fundamentales. Después despliega el espectro de la estrella para poder hacer todos los ajustes: continuos de Paschen y Balmer y envolventes inferior y superior de las líneas de Balmer. Por último, despliega el espectro con todos los ajustes realizados y pregunta, a través del terminal, si la estrella es más fría que una estrella de tipo A2. La respuesta debe teclearse en la misma terminal. En el siguiente link: [https://youtu.be/QZ2-Hz9hQL0](https://youtu.be/QZ2-Hz9hQL0), se puede ver un video donde se muestra como funciona la versión original de MIDE3700.
+
+
+
+## Cómo realizar los ajustes sobre el espectro
+
