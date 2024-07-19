@@ -181,7 +181,7 @@ git clone https://github.com/yaelaidelman/MIDE3700
 
 Al clonar el repositorio se genera un directorio llamado MIDE3700, dentro del cual encontraremos varios directorios y archivos:
 
-* Los directorios `Modulos`, `Curvas` e `Input` contienen archivos de uso interno del programa.
+* Los directorios `Modulos`, `Matrices`, `Curvas`, `Curvas_Muestreadas` e `Input` contienen archivos de uso interno del programa.
 
 * En el directorio `Estrellas` debe guardar los archivos ascii de los espectros de las estrellas que desea medir. El nombre del archivo ascii debe ser de la forma `star_id.dat`. Es importante tener en cuenta que los espectros deben estar en baja resolución, $R \sim 900$. Los valores de la altura (_D_) y la posición media ($\lambda_{1}$) del salto de Balmer cambian con la resolución espectral. Para utilizar las calibraciones realizadas por Barbier, Chalonge y Divan es necesario que la resolución espectral sea igual a la resolución con la que ellos trabajaron.
 
