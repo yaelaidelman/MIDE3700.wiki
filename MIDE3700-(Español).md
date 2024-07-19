@@ -173,7 +173,7 @@ donde $a$ es igual a $0.75$, $0.68$ ó $0.54$ según el rango de longitud de ond
 
 ## Descarga e Instalación
 
-Paso 1: Descarga el repositorio.
+**Paso 1:** Descarga el repositorio.
 
 ```
 git clone https://github.com/yaelaidelman/MIDE3700
@@ -182,32 +182,35 @@ git clone https://github.com/yaelaidelman/MIDE3700
 Al clonar el repositorio se genera un directorio llamado MIDE3700, dentro del cual encontraremos varios directorios y archivos:
 
 * Los directorios `Modulos`, `Curvas` e `Input` contienen archivos de uso interno del programa.
+
 * En el directorio `Estrellas` debe guardar los archivos ascii de los espectros de las estrellas que desea medir. El nombre del archivo ascii debe ser de la forma `star_id.dat`. Es importante tener en cuenta que los espectros deben estar en baja resolución, $R \sim 900$. Los valores de la altura (_D_) y la posición media ($\lambda_{1}$) del salto de Balmer cambian con la resolución espectral. Para utilizar las calibraciones realizadas por Barbier, Chalonge y Divan es necesario que la resolución espectral sea igual a la resolución con la que ellos trabajaron.
+
 * El directorio `Ajustes` contiene los archivos de salida del programa relacionados con los ajustes realizados para cada estrella. Aquí se almacenan 4 archivos para cada estrella: `star_id.1.png`, `star_id.2.png`, `star_id.3.png` y `star_id.out`. Las extensiones 1, 2 y 3 de los archivos png corresponden a: el primer ajuste (con el que se estima $T_{\rm eff}$), el ajuste realizado en el espectro normalizado por el cuerpo negro y el ajuste final, respectivamente. En el archivo `star_id.out` se almacenan los puntos utilizados para realizar los ajustes y las expresiones de las rectas y parábolas correspondientes a cada ajuste.
+
 * `estrellas.in` es el archivo de entrada al programa. En él se listan los nombres de los archivos ascii sin la extensión .dat (`star_id`) correspondientes a los espectros de las estrellas a medir y el valor de la magnitud visual aparente, $m_{\rm v}$. En el caso en que no se cuente con el dato de la magnitud visual aparente de la estrella, no hay que poner nada (y el programa no podrá calcular la distancia).
 * Los archivos de salida del programa son: `BCD.out`, `ParFun.out` y `Dist.out`, que listan los parámetros BCD, los parámetros fundamentales y la distancia, respectivamente, medidos para cada espectro listado en el archivo de entrada `estrellas.in`.
 
 
-Paso 2 (opcional): Si es usuario de conda puedes generar un entorno.
+**Paso 2** (opcional): Si es usuario de conda puedes generar un entorno.
 
 ```
 conda create --name mide3700
 conda activate mide3700
 ```
 
-Paso 3: Dirígete al directorio creado.
+**Paso 3**: Dirígete al directorio creado.
 
 ```
 cd MIDE3700
 ```
 
-Paso 4: Instala las librerias de python requeridas.
+**Paso 4**: Instala las librerias de python requeridas.
 
 ```
 pip install -r requirement.py
 ```
 
-Paso 5: Ejecuta el programa con el siguiente comando:
+**Paso 5**: Ejecuta el programa con el siguiente comando:
 
 ```
 python3 MIDE3700.py
@@ -216,6 +219,20 @@ python3 MIDE3700.py
 Lo primero que hace el programa es cargar todas las curvas que necesita para calcular los parámetros fundamentales. Después despliega el espectro de la estrella para poder hacer todos los ajustes: continuos de Paschen y Balmer y envolventes inferior y superior de las líneas de Balmer. Por último, despliega el espectro con todos los ajustes realizados y pregunta, a través del terminal, si la estrella es más fría que una estrella de tipo A2. La respuesta debe teclearse en la misma terminal. En el siguiente link: [https://youtu.be/QZ2-Hz9hQL0](https://youtu.be/QZ2-Hz9hQL0), se puede ver un video donde se muestra como funciona la versión original de MIDE3700.
 
 
-
 ## Cómo realizar los ajustes sobre el espectro
 
+Cuando se muestra el espectro, el título de la ventana indica qué ajuste hay que hacer. Primero se ajusta el continuo de Paschen, luego el continuo de Balmer, después la envolvente inferior y finalmente la envolvente superior de las líneas de hidrógeno. Los continuos de Paschen y Balmer se ajustan con una línea recta mientras que las envolventes con una parábola. 
+
+* Con el botón izquierdo del ratón se selecciona el punto sobre el espectro más cercano a la posición del cursor. Se graficarán en rojo sobre el espectro. Para realizar el ajuste es necesario seleccionar 3 o más puntos.
+
+* Pulsando la tecla «p» del teclado se selecciona el punto correspondiente a la posición del cursor. Se graficarán en rojo sobre el espectro.
+
+* Pulsando la tecla «a» del teclado realizamos el ajuste, que se representará inmediatamente en el espectro en color verde.
+
+* Si el ajuste no es bueno, se pueden "desactivar" los puntos con el botón derecho del ratón y se graficarán en gris sobre el espectro. Se pueden eligir nuevos puntos con el botón izquierdo del ratón o con la presionando la letra «p». Cada vez que pulsemos la tecla «a» obtendremos un nuevo ajuste. Por cada ajuste realizado aparecerá un botón. Estos botones permitirán seleccionar el mejor ajuste. El ajuste seleccionado queda represando por el botón en color verde, como se muestra en la [Fig. 11](https://github.com/user-attachments/assets/80c587d5-a3e0-4e9e-83d0-26ca22ecb913).
+
+* Una vez estemos satisfechos con el ajuste, pulsaremos la tecla «q» para guardar y pasar al siguiente ajuste.
+
+|![MIDE3700_Ejemplo](https://github.com/user-attachments/assets/80c587d5-a3e0-4e9e-83d0-26ca22ecb913)|
+|:--:|
+| *Figura 11: Ejemplo del ajuste del continuo de Paschen.* |
