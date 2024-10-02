@@ -169,9 +169,9 @@ MIDE3700 también calcula el exceso de color, el módulo de distancia y la dista
 
 donde $a$ es igual a $0.75$, $0.68$ ó $0.54$ según el rango de longitud de onda en que calculamos $\Phi$.
 
-# Cómo usar MIDE3700
+# 3. Cómo usar MIDE3700
 
-## Descarga e Instalación
+## 3.1 Descarga e Instalación
 
 **Paso 1:** Descarga el repositorio.
 
@@ -219,7 +219,7 @@ python3 MIDE3700.py
 Lo primero que hace el programa es cargar todas las curvas que necesita para calcular los parámetros fundamentales. Después despliega el espectro de la estrella para poder hacer todos los ajustes: continuos de Paschen y Balmer y envolventes inferior y superior de las líneas de Balmer. Por último, despliega el espectro con todos los ajustes realizados y pregunta, a través del terminal, si la estrella es más fría que una estrella de tipo A2. La respuesta debe teclearse en la misma terminal. En el siguiente link: [https://youtu.be/QZ2-Hz9hQL0](https://youtu.be/QZ2-Hz9hQL0), se puede ver un video donde se muestra como funciona la versión original de MIDE3700.
 
 
-## Cómo realizar los ajustes sobre el espectro
+## 3.2 Cómo realizar los ajustes sobre el espectro
 
 Cuando se muestra el espectro, el título de la ventana indica qué ajuste hay que hacer. Primero se ajusta el continuo de Paschen, luego el continuo de Balmer, después la envolvente inferior y finalmente la envolvente superior de las líneas de hidrógeno. Los continuos de Paschen y Balmer se ajustan con una línea recta mientras que las envolventes con una parábola. 
 
